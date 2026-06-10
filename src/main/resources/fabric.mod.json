@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "login",
+  "version": "${version}",
+  "name": "Login",
+  "description": "",
+  "authors": [],
+  "contact": {
+    "repo": "https://github.com/restonic4/Login"
+  },
+  "license": "All-Rights-Reserved",
+  "icon": "assets/login/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "client": [
+
+    ],
+    "main": [
+      "com.restonic4.login.Login"
+    ]
+  },
+  "mixins": [
+    "login.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric": "*",
+    "minecraft": "${minecraft_version}"
+  }
+}
