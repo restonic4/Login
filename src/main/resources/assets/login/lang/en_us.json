@@ -1,0 +1,21 @@
+{
+  "login.screen.title.login": "Server Authentication",
+  "login.screen.title.create": "Create Password",
+  "login.screen.password": "Password",
+  "login.screen.password.confirm": "Confirm Password",
+  "login.screen.button.login": "Login",
+  "login.screen.button.create": "Create Password",
+  "login.message.welcome": "Please enter your password to continue.",
+  "login.message.create": "Please create a password for your account.",
+  "login.message.success": "Authentication successful!",
+  "login.message.fail": "Invalid password. Attempts remaining: %d",
+  "login.message.mismatch": "Passwords do not match.",
+  "login.message.too_short": "Password must be at least 4 characters.",
+  "login.message.error": "An error occurred. Please try again.",
+  "login.kick.no_mod": "Please install the Login mod to join this server.",
+  "login.kick.grace_expired": "Failed to establish mod handshake. Please ensure the Login mod is installed.",
+  "login.kick.banned": "Too many failed attempts. Please wait %d minutes before trying again.",
+  "login.kick.password_reset": "Your password has been reset by an administrator. Please rejoin to set a new password.",
+  "commands.login.reset.success": "Reset password for %s",
+  "commands.login.reset.failed": "Failed to reset password for %s"
+}

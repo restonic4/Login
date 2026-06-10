@@ -13,14 +13,21 @@
   "environment": "*",
   "entrypoints": {
     "client": [
-
+      "com.restonic4.login.client.LoginClient"
     ],
     "main": [
       "com.restonic4.login.Login"
+    ],
+    "server": [
+      "com.restonic4.login.server.LoginServer"
     ]
   },
   "mixins": [
-    "login.mixins.json"
+    "login.mixins.json",
+    {
+      "config": "login-server.mixins.json",
+      "environment": "server"
+    }
   ],
   "depends": {
     "fabricloader": ">=${loader_version}",
