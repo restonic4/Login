@@ -1,7 +1,6 @@
 package com.restonic4.login.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.restonic4.login.network.NetworkManager;
 import com.restonic4.login.network.PacketIds;
 import io.netty.buffer.Unpooled;
 import net.fabricmc.api.EnvType;
@@ -32,6 +31,8 @@ public class LoginScreen extends Screen {
 
     @Override
     protected void init() {
+        super.init();
+
         passwordBox = new EditBox(font, width / 2 - 100, height / 2 - 10, 200, 20, PASSWORD_LABEL);
         passwordBox.setFormatter((text, cursorPos) -> {
             String masked = "*".repeat(text.length());
@@ -39,7 +40,8 @@ public class LoginScreen extends Screen {
         });
         passwordBox.setMaxLength(128);
         passwordBox.setResponder(s -> updateLoginButton());
-        addWidget(passwordBox);
+        // CRITICAL FIX: EditBox MUST be added via addRenderableWidget to render its border/background
+        addRenderableWidget(passwordBox);
 
         loginButton = Button.builder(LOGIN_BUTTON, b -> attemptLogin())
                 .pos(width / 2 - 100, height / 2 + 25)
@@ -51,8 +53,18 @@ public class LoginScreen extends Screen {
         updateLoginButton();
     }
 
+    @Override
+    public void tick() {
+        super.tick();
+        if (passwordBox != null) {
+            passwordBox.tick();
+        }
+    }
+
     private void updateLoginButton() {
-        loginButton.active = !passwordBox.getValue().isEmpty();
+        if (loginButton != null) {
+            loginButton.active = !passwordBox.getValue().isEmpty();
+        }
     }
 
     public void showError(Component message) {
@@ -61,9 +73,11 @@ public class LoginScreen extends Screen {
 
     @Override
     public void resize(Minecraft minecraft, int w, int h) {
-        String value = passwordBox.getValue();
+        String value = passwordBox != null ? passwordBox.getValue() : "";
         super.resize(minecraft, w, h);
-        passwordBox.setValue(value);
+        if (passwordBox != null) {
+            passwordBox.setValue(value);
+        }
     }
 
     @Override
@@ -78,11 +92,17 @@ public class LoginScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        // Render background first
         renderBackground(graphics);
+
+        // Draw title and labels BEFORE super.render() so widgets render on top
         graphics.drawCenteredString(font, title, width / 2, height / 2 - 60, 0xFFFFFF);
         graphics.drawString(font, PASSWORD_LABEL, width / 2 - 100, height / 2 - 25, 0xAAAAAA);
+
+        // super.render() draws all renderable widgets (EditBox borders, Button, etc.)
         super.render(graphics, mouseX, mouseY, partialTick);
 
+        // Draw error message on top of everything
         if (errorMessage != null) {
             graphics.drawCenteredString(font, errorMessage, width / 2, height / 2 + 55, 0xFF5555);
         }
@@ -91,7 +111,7 @@ public class LoginScreen extends Screen {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_NUMPADENTER) {
-            if (loginButton.active) {
+            if (loginButton != null && loginButton.active) {
                 attemptLogin();
             }
             return true;

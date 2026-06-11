@@ -34,6 +34,16 @@ public class ResetPasswordCommand {
                                         })
                                 )
                         )
+                        .then(Commands.literal("data")
+                                .executes(context -> {
+                                    context.getSource().sendSuccess(
+                                            () -> Component.literal("Auth: " + AuthManager.isAuthenticated(context.getSource().getPlayer())),
+                                            true
+                                    );
+
+                                    return 1;
+                                })
+                        )
         );
     }
 }

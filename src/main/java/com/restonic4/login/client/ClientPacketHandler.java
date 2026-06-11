@@ -11,12 +11,31 @@ import net.minecraft.network.chat.Component;
 @Environment(EnvType.CLIENT)
 public class ClientPacketHandler {
     public static void init() {
+        // Respond to server handshake with ack
+        ClientPlayNetworking.registerGlobalReceiver(PacketIds.HANDSHAKE, (client, handler, buf, responseSender) -> {
+            client.execute(() -> {
+                // Send ack back to server
+                net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+                        PacketIds.HANDSHAKE_ACK,
+                        new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer())
+                );
+            });
+        });
+
         ClientPlayNetworking.registerGlobalReceiver(PacketIds.OPEN_LOGIN, (client, handler, buf, responseSender) -> {
-            client.execute(() -> client.setScreen(new LoginScreen()));
+            client.execute(() -> {
+                if (!(client.screen instanceof LoginScreen)) {
+                    client.setScreen(new LoginScreen());
+                }
+            });
         });
 
         ClientPlayNetworking.registerGlobalReceiver(PacketIds.OPEN_CREATE_PASSWORD, (client, handler, buf, responseSender) -> {
-            client.execute(() -> client.setScreen(new CreatePasswordScreen()));
+            client.execute(() -> {
+                if (!(client.screen instanceof CreatePasswordScreen)) {
+                    client.setScreen(new CreatePasswordScreen());
+                }
+            });
         });
 
         ClientPlayNetworking.registerGlobalReceiver(PacketIds.AUTH_RESULT, (client, handler, buf, responseSender) -> {

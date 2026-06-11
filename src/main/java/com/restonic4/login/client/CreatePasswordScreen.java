@@ -33,26 +33,28 @@ public class CreatePasswordScreen extends Screen {
 
     @Override
     protected void init() {
-        passwordBox = new EditBox(font, width / 2 - 100, height / 2 - 25, 200, 20, PASSWORD_LABEL);
+        super.init();
+
+        passwordBox = new EditBox(font, width / 2 - 100, height / 2 - 50, 200, 20, PASSWORD_LABEL);
         passwordBox.setFormatter((text, cursorPos) -> {
             String masked = "*".repeat(text.length());
             return FormattedCharSequence.forward(masked, Style.EMPTY);
         });
         passwordBox.setMaxLength(128);
         passwordBox.setResponder(s -> updateButton());
-        addWidget(passwordBox);
+        addRenderableWidget(passwordBox);
 
-        confirmBox = new EditBox(font, width / 2 - 100, height / 2 + 10, 200, 20, CONFIRM_LABEL);
+        confirmBox = new EditBox(font, width / 2 - 100, height / 2 + 0, 200, 20, CONFIRM_LABEL);
         confirmBox.setFormatter((text, cursorPos) -> {
             String masked = "*".repeat(text.length());
             return FormattedCharSequence.forward(masked, Style.EMPTY);
         });
         confirmBox.setMaxLength(128);
         confirmBox.setResponder(s -> updateButton());
-        addWidget(confirmBox);
+        addRenderableWidget(confirmBox);
 
         createButton = Button.builder(CREATE_BUTTON, b -> attemptCreate())
-                .pos(width / 2 - 100, height / 2 + 45)
+                .pos(width / 2 - 100, height / 2 + 40)
                 .size(200, 20)
                 .build();
         addRenderableWidget(createButton);
@@ -61,8 +63,23 @@ public class CreatePasswordScreen extends Screen {
         updateButton();
     }
 
+    @Override
+    public void tick() {
+        super.tick();
+        if (passwordBox != null) {
+            passwordBox.tick();
+        }
+        if (confirmBox != null) {
+            confirmBox.tick();
+        }
+    }
+
     private void updateButton() {
-        createButton.active = !passwordBox.getValue().isEmpty() && !confirmBox.getValue().isEmpty();
+        if (createButton != null) {
+            createButton.active = passwordBox != null && confirmBox != null
+                    && !passwordBox.getValue().isEmpty()
+                    && !confirmBox.getValue().isEmpty();
+        }
     }
 
     public void showError(Component message) {
@@ -71,11 +88,15 @@ public class CreatePasswordScreen extends Screen {
 
     @Override
     public void resize(Minecraft minecraft, int w, int h) {
-        String p = passwordBox.getValue();
-        String c = confirmBox.getValue();
+        String p = passwordBox != null ? passwordBox.getValue() : "";
+        String c = confirmBox != null ? confirmBox.getValue() : "";
         super.resize(minecraft, w, h);
-        passwordBox.setValue(p);
-        confirmBox.setValue(c);
+        if (passwordBox != null) {
+            passwordBox.setValue(p);
+        }
+        if (confirmBox != null) {
+            confirmBox.setValue(c);
+        }
     }
 
     @Override
@@ -91,32 +112,39 @@ public class CreatePasswordScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
-        graphics.drawCenteredString(font, title, width / 2, height / 2 - 70, 0xFFFFFF);
-        graphics.drawString(font, PASSWORD_LABEL, width / 2 - 100, height / 2 - 40, 0xAAAAAA);
-        graphics.drawString(font, CONFIRM_LABEL, width / 2 - 100, height / 2 - 5, 0xAAAAAA);
+
+        // Title moved up to avoid collision with password label
+        graphics.drawCenteredString(font, title, width / 2, height / 2 - 95, 0xFFFFFF);
+        // Password label moved up with proper gap from title
+        graphics.drawString(font, PASSWORD_LABEL, width / 2 - 100, height / 2 - 65, 0xAAAAAA);
+        // Confirm label moved down to avoid clipping into password box
+        graphics.drawString(font, CONFIRM_LABEL, width / 2 - 100, height / 2 - 15, 0xAAAAAA);
+
         super.render(graphics, mouseX, mouseY, partialTick);
 
         if (errorMessage != null) {
-            graphics.drawCenteredString(font, errorMessage, width / 2, height / 2 + 75, 0xFF5555);
+            graphics.drawCenteredString(font, errorMessage, width / 2, height / 2 + 70, 0xFF5555);
         }
     }
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == InputConstants.KEY_TAB) {
-            if (passwordBox.isFocused()) {
-                passwordBox.setFocused(false);
-                confirmBox.setFocused(true);
-                setFocused(confirmBox);
-            } else {
-                confirmBox.setFocused(false);
-                passwordBox.setFocused(true);
-                setFocused(passwordBox);
+            if (passwordBox != null && confirmBox != null) {
+                if (passwordBox.isFocused()) {
+                    passwordBox.setFocused(false);
+                    confirmBox.setFocused(true);
+                    setFocused(confirmBox);
+                } else {
+                    confirmBox.setFocused(false);
+                    passwordBox.setFocused(true);
+                    setFocused(passwordBox);
+                }
             }
             return true;
         }
         if (keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_NUMPADENTER) {
-            if (createButton.active) {
+            if (createButton != null && createButton.active) {
                 attemptCreate();
             }
             return true;

@@ -9,8 +9,7 @@
     "ServerGamePacketListenerImplMixin",
     "ServerPlayerGameModeMixin",
     "LivingEntityMixin",
-    "ServerLoginPacketListenerImplMixin",
-    "EntityAccessor"
+    "PlayerListMixin"
   ],
   "injectors": {
     "defaultRequire": 1

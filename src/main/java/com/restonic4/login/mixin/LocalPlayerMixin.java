@@ -16,6 +16,7 @@ public class LocalPlayerMixin {
         LocalPlayer player = (LocalPlayer) (Object) this;
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen instanceof LoginScreen || mc.screen instanceof CreatePasswordScreen) {
+            // Zero out all movement inputs
             player.input.up = false;
             player.input.down = false;
             player.input.left = false;
@@ -24,7 +25,15 @@ public class LocalPlayerMixin {
             player.input.shiftKeyDown = false;
             player.input.forwardImpulse = 0;
             player.input.leftImpulse = 0;
-            player.setDeltaMovement(0, 0, 0);
+            player.setDeltaMovement(0, player.getDeltaMovement().y > 0 ? 0 : player.getDeltaMovement().y, 0);
+        }
+    }
+
+    @Inject(method = "aiStep", at = @At("HEAD"), cancellable = true)
+    private void login$onAiStep(CallbackInfo ci) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen instanceof LoginScreen || mc.screen instanceof CreatePasswordScreen) {
+            ci.cancel();
         }
     }
 }
