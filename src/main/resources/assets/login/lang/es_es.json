@@ -1,0 +1,17 @@
+{
+  "login.screen.title.login": "Iniciar sesión",
+  "login.screen.title.create": "Crear contraseña",
+  "login.screen.password": "Contraseña",
+  "login.screen.password.confirm": "Confirmar contraseña",
+  "login.screen.button.login": "Iniciar sesión",
+  "login.screen.button.create": "Crear contraseña",
+  "login.message.success": "¡Inicio de sesión correcto!",
+  "login.message.fail": "Contraseña incorrecta. Quedan %d intentos.",
+  "login.message.mismatch": "Las contraseñas no coinciden.",
+  "login.message.too_short": "La contraseña debe tener al menos 4 caracteres.",
+  "login.message.error": "Ha ocurrido un error. Inténtalo de nuevo.",
+  "login.kick.banned": "Demasiados intentos fallidos. Vuelve a intentarlo en %d minutos.",
+  "login.kick.grace_expired": "La verificaión ha expirado. Instala el mod Login en tu cliente.",
+  "login.kick.password_reset": "Un administrador ha restablecido tu contraseña. Vuelve a iniciar sesión y crea una nueva contraseña.",
+  "commands.login.reset.success": "Contraseña restablecida para %s y desconectado."
+}
