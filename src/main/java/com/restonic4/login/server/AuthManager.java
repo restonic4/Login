@@ -83,7 +83,7 @@ public class AuthManager {
         boolean hasPassword = playerData.getBoolean("has_password");
 
         if (hasPassword) {
-           ServerPlayNetworking.send(player, PacketIds.OPEN_LOGIN, buf());
+            ServerPlayNetworking.send(player, PacketIds.OPEN_LOGIN, buf());
         } else {
             ServerPlayNetworking.send(player, PacketIds.OPEN_CREATE_PASSWORD, buf());
         }
@@ -114,6 +114,7 @@ public class AuthManager {
             LimboHelper.teleportBack(player);
             player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 4, false, false, true));
             resetState(player);
+            LimboHelper.clearSavedData(player);
         } else {
             int attempts = playerData.getInt("failed_attempts") + 1;
             playerData.putInt("failed_attempts", attempts);
@@ -161,6 +162,7 @@ public class AuthManager {
         LimboHelper.teleportBack(player);
         player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 4, false, false, true));
         resetState(player);
+        LimboHelper.clearSavedData(player);
     }
 
     public static void resetPassword(ServerPlayer target) {
@@ -193,13 +195,11 @@ public class AuthManager {
         UUID uuid = player.getUUID();
         AuthState state = STATES.getOrDefault(uuid, AuthState.NONE);
 
-        // If player leaves while NOT authenticated, keep their saved location
-        // so they return there next time. If authenticated, clear it.
+        // If player leaves while authenticated, clear their saved location.
+        // If they leave while NOT authenticated (in limbo), keep the saved location
+        // so they can return there on next login after a crash or disconnect.
         if (state == AuthState.AUTHENTICATED) {
-            ServerAuthData data = ServerAuthData.get(player.getServer());
-            CompoundTag playerData = data.getOrCreatePlayer(uuid);
-            playerData.remove("saved_location");
-            data.setPlayer(uuid, playerData);
+            LimboHelper.clearSavedData(player);
         }
 
         STATES.remove(uuid);
