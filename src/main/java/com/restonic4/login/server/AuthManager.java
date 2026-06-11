@@ -1,6 +1,7 @@
 package com.restonic4.login.server;
 
 import com.restonic4.login.Constants;
+import com.restonic4.login.Login;
 import com.restonic4.login.network.PacketIds;
 import io.netty.buffer.Unpooled;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -35,12 +36,8 @@ public class AuthManager {
     private static final int MAX_ATTEMPTS = 5;
     private static final long BAN_DURATION_MS = 5L * 60L * 1000L; // 5 minutes
 
-    public static final ResourceKey<Level> LIMBO = ResourceKey.create(Registries.DIMENSION, Constants.id("limbo"));
+    public static final ResourceKey<Level> LIMBO = ResourceKey.create(Registries.DIMENSION, Login.id("limbo"));
 
-    /**
-     * Called when a player finishes joining (spawn packets sent, PLAY state reached).
-     * We use ServerPlayConnectionEvents.JOIN which fires after the player is fully in-game.
-     */
     public static void onPlayerJoin(ServerPlayer player) {
         UUID uuid = player.getUUID();
         MinecraftServer server = player.getServer();
@@ -68,9 +65,6 @@ public class AuthManager {
         }
     }
 
-    /**
-     * Called when client responds to handshake.
-     */
     public static void onHandshakeAck(ServerPlayer player) {
         UUID uuid = player.getUUID();
         if (STATES.get(uuid) != AuthState.PENDING_HANDSHAKE) return;
@@ -195,9 +189,6 @@ public class AuthManager {
         UUID uuid = player.getUUID();
         AuthState state = STATES.getOrDefault(uuid, AuthState.NONE);
 
-        // If player leaves while authenticated, clear their saved location.
-        // If they leave while NOT authenticated (in limbo), keep the saved location
-        // so they can return there on next login after a crash or disconnect.
         if (state == AuthState.AUTHENTICATED) {
             LimboHelper.clearSavedData(player);
         }
@@ -258,7 +249,7 @@ public class AuthManager {
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         buf.writeBoolean(success);
         buf.writeComponent(message);
-        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, PacketIds.AUTH_RESULT, buf);
+        ServerPlayNetworking.send(player, PacketIds.AUTH_RESULT, buf);
     }
 
     private static FriendlyByteBuf buf() {

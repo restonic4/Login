@@ -5,6 +5,7 @@ import com.restonic4.login.network.PacketIds;
 import io.netty.buffer.Unpooled;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -40,7 +41,6 @@ public class LoginScreen extends Screen {
         });
         passwordBox.setMaxLength(128);
         passwordBox.setResponder(s -> updateLoginButton());
-        // CRITICAL FIX: EditBox MUST be added via addRenderableWidget to render its border/background
         addRenderableWidget(passwordBox);
 
         loginButton = Button.builder(LOGIN_BUTTON, b -> attemptLogin())
@@ -92,17 +92,13 @@ public class LoginScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        // Render background first
         renderBackground(graphics);
 
-        // Draw title and labels BEFORE super.render() so widgets render on top
         graphics.drawCenteredString(font, title, width / 2, height / 2 - 60, 0xFFFFFF);
         graphics.drawString(font, PASSWORD_LABEL, width / 2 - 100, height / 2 - 25, 0xAAAAAA);
 
-        // super.render() draws all renderable widgets (EditBox borders, Button, etc.)
         super.render(graphics, mouseX, mouseY, partialTick);
 
-        // Draw error message on top of everything
         if (errorMessage != null) {
             graphics.drawCenteredString(font, errorMessage, width / 2, height / 2 + 55, 0xFF5555);
         }
@@ -123,6 +119,6 @@ public class LoginScreen extends Screen {
         String password = passwordBox.getValue();
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         buf.writeUtf(password);
-        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(PacketIds.LOGIN_ATTEMPT, buf);
+        ClientPlayNetworking.send(PacketIds.LOGIN_ATTEMPT, buf);
     }
 }

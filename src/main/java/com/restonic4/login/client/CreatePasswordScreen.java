@@ -5,6 +5,7 @@ import com.restonic4.login.network.PacketIds;
 import io.netty.buffer.Unpooled;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -113,11 +114,8 @@ public class CreatePasswordScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
 
-        // Title moved up to avoid collision with password label
         graphics.drawCenteredString(font, title, width / 2, height / 2 - 95, 0xFFFFFF);
-        // Password label moved up with proper gap from title
         graphics.drawString(font, PASSWORD_LABEL, width / 2 - 100, height / 2 - 65, 0xAAAAAA);
-        // Confirm label moved down to avoid clipping into password box
         graphics.drawString(font, CONFIRM_LABEL, width / 2 - 100, height / 2 - 15, 0xAAAAAA);
 
         super.render(graphics, mouseX, mouseY, partialTick);
@@ -158,6 +156,6 @@ public class CreatePasswordScreen extends Screen {
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         buf.writeUtf(password);
         buf.writeUtf(confirm);
-        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(PacketIds.CREATE_PASSWORD, buf);
+        ClientPlayNetworking.send(PacketIds.CREATE_PASSWORD, buf);
     }
 }

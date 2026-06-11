@@ -14,8 +14,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class ServerGamePacketListenerImplMixin {
     @Shadow public ServerPlayer player;
 
-    // In MojMap 1.20.1, this field tracks how long the player has been above ground
-    // without sending valid movement packets. When it exceeds 80, player gets kicked.
     @Shadow private int aboveGroundTickCount;
 
     @Inject(method = "handleChatCommand", at = @At("HEAD"), cancellable = true)
@@ -81,11 +79,6 @@ public class ServerGamePacketListenerImplMixin {
         }
     }
 
-    /**
-     * Reset the flying check counter for unauthenticated players in limbo.
-     * The player floats at Y=100 in the void dimension with no ground below,
-     * which triggers the vanilla anti-cheat after ~4 seconds (80 ticks).
-     */
     @Inject(method = "handleMovePlayer", at = @At("TAIL"))
     private void login$onMovePlayer(ServerboundMovePlayerPacket packet, CallbackInfo ci) {
         if (AuthManager.isInLimbo(player)) {

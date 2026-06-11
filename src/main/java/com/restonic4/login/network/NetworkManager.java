@@ -22,8 +22,4 @@ public class NetworkManager {
             server.execute(() -> AuthManager.createPassword(player, password, confirm));
         });
     }
-
-    public static FriendlyByteBuf buf() {
-        return new FriendlyByteBuf(Unpooled.buffer());
-    }
 }

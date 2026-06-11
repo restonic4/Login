@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
@@ -15,9 +16,9 @@ public class ClientPacketHandler {
         ClientPlayNetworking.registerGlobalReceiver(PacketIds.HANDSHAKE, (client, handler, buf, responseSender) -> {
             client.execute(() -> {
                 // Send ack back to server
-                net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+               ClientPlayNetworking.send(
                         PacketIds.HANDSHAKE_ACK,
-                        new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer())
+                        new FriendlyByteBuf(io.netty.buffer.Unpooled.buffer())
                 );
             });
         });

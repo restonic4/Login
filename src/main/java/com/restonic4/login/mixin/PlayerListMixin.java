@@ -27,18 +27,11 @@ public class PlayerListMixin {
         String currentDim = tag.contains("Dimension") ? tag.getString("Dimension") : "minecraft:overworld";
 
         if (!currentDim.equals(LimboHelper.LIMBO_DIMENSION)) {
-            // Normal login: player is coming from a regular dimension.
-            // Save their current position as the "original" position for later restoration.
             LimboHelper.saveData(player, tag);
         } else {
-            // Crash recovery: player is already in limbo (server crashed or they disconnected
-            // while unauthenticated). Their original position was persisted in ServerAuthData.
-            // Load it back into memory so teleportBack() works after authentication.
             LimboHelper.loadDataFromAuthData(player);
         }
 
-        // Always apply limbo tag so the player spawns in limbo for authentication.
-        // The original position is safely stored in ServerAuthData for restoration.
         LimboHelper.applyLimboTag(tag, player);
 
         return tag;

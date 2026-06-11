@@ -5,7 +5,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 
 public class ServerEvents {
     public static void init() {
-
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             server.execute(() -> AuthManager.onPlayerJoin(handler.getPlayer()));
         });

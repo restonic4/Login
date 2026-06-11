@@ -42,15 +42,7 @@ public class LimboHelper {
     private static final Map<UUID, SavedData> dataMap = new HashMap<>();
     public record SavedData(String dimension, double x, double y, double z, float yaw, float pitch) { }
 
-    /**
-     * Saves the player's original (non-limbo) position so they can be restored later.
-     * The position is saved both in-memory and in ServerAuthData for crash recovery.
-     * If the player already has a saved position (e.g., from a previous limbo session),
-     * it is preserved rather than overwritten with limbo coordinates.
-     */
     public static void saveData(Player player, CompoundTag tag) {
-        // If we already have a saved position from ServerAuthData, preserve it.
-        // This prevents overwriting the original position with limbo coordinates.
         ServerAuthData authData = ServerAuthData.get(player.getServer());
         CompoundTag playerData = authData.getOrCreatePlayer(player.getUUID());
         if (playerData.getBoolean(HAS_SAVED_POS_KEY)) {
@@ -107,10 +99,6 @@ public class LimboHelper {
         authData.setPlayer(player.getUUID(), playerData);
     }
 
-    /**
-     * Loads the player's original position from ServerAuthData into memory.
-     * This is used for crash recovery when the player rejoins while already in limbo.
-     */
     public static void loadDataFromAuthData(Player player) {
         ServerAuthData authData = ServerAuthData.get(player.getServer());
         CompoundTag playerData = authData.getOrCreatePlayer(player.getUUID());
@@ -127,9 +115,6 @@ public class LimboHelper {
         dataMap.put(player.getUUID(), new SavedData(dim, x, y, z, yaw, pitch));
     }
 
-    /**
-     * Clears the saved position data. Call this after successful teleport back.
-     */
     public static void clearSavedData(Player player) {
         dataMap.remove(player.getUUID());
 
@@ -180,12 +165,10 @@ public class LimboHelper {
     }
 
     public static void generateStructureIfNeeded(ServerLevel limboLevel) {
-        // We check the block exactly below the spawn point.
-        // If it's air, we assume the structure hasn't been generated yet.
         BlockPos centerPos = new BlockPos(0, 100, 0);
 
         if (!limboLevel.getBlockState(centerPos.below()).isAir()) {
-            //return; // Structure likely already exists
+            //return;
         }
 
         ResourceLocation structureId = new ResourceLocation(Constants.MOD_ID, "limbo_spawn");
